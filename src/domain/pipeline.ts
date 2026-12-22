@@ -1,8 +1,5 @@
 import { daysBetween } from "./dates";
-import { BOARD_STAGES, type BoardStage, type OpenStage, type Opportunity } from "./types";
-
-/** How many days a won deal counts as recently won. */
-export const WON_PERIOD_DAYS = 90;
+import { OPEN_STAGES, type OpenStage, type Opportunity } from "./types";
 
 /** How likely an opportunity in this stage is to be won, in percent. */
 export const STAGE_PROBABILITY: Record<OpenStage, number> = {
@@ -15,8 +12,8 @@ export const STAGE_PROBABILITY: Record<OpenStage, number> = {
 export type OpenOpportunity = Opportunity & { stage: OpenStage };
 
 export interface StageGroup {
-  stage: BoardStage;
-  opportunities: Opportunity[];
+  stage: OpenStage;
+  opportunities: OpenOpportunity[];
   value: number;
 }
 
@@ -60,32 +57,12 @@ export function wonWithin(
   });
 }
 
-/**
- * The columns of the board in order: the open opportunities of every stage and the recently won
- * ones, each column with the largest first and with its total value.
- */
-export function groupByStage(opportunities: Opportunity[], today: string): StageGroup[] {
-  const shown = [
-    ...openOpportunities(opportunities),
-    ...wonWithin(opportunities, WON_PERIOD_DAYS, today),
-  ].sort((a, b) => b.value - a.value);
-  return BOARD_STAGES.map((stage) => {
-    const inStage = shown.filter((opportunity) => opportunity.stage === stage);
+/** The open opportunities of every stage in pipeline order, each with its total value. */
+export function groupByStage(opportunities: Opportunity[]): StageGroup[] {
+  const open = openOpportunities(opportunities);
+  return OPEN_STAGES.map((stage) => {
+    const inStage = open.filter((opportunity) => opportunity.stage === stage);
     return { stage, opportunities: inStage, value: totalValue(inStage) };
-  });
-}
-
-/** Moves a deal to another column. Winning it makes today its close date. */
-export function moveOpportunity(
-  opportunities: Opportunity[],
-  id: string,
-  stage: BoardStage,
-  today: string,
-): Opportunity[] {
-  return opportunities.map((opportunity) => {
-    if (opportunity.id !== id || opportunity.stage === stage) return opportunity;
-    const closeDate = stage === "won" ? today : opportunity.closeDate;
-    return { ...opportunity, stage, closeDate };
   });
 }
 
