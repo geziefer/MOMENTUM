@@ -1,8 +1,5 @@
 import { daysBetween } from "./dates";
-import { OPEN_STAGES, type BoardStage, type OpenStage, type Opportunity } from "./types";
-
-/** How many days back a won deal counts as recently won. */
-export const WON_PERIOD_DAYS = 90;
+import { OPEN_STAGES, type OpenStage, type Opportunity } from "./types";
 
 /** How likely an opportunity in this stage is to be won, in percent. */
 export const STAGE_PROBABILITY: Record<OpenStage, number> = {
@@ -15,8 +12,8 @@ export const STAGE_PROBABILITY: Record<OpenStage, number> = {
 export type OpenOpportunity = Opportunity & { stage: OpenStage };
 
 export interface StageGroup {
-  stage: BoardStage;
-  opportunities: Opportunity[];
+  stage: OpenStage;
+  opportunities: OpenOpportunity[];
   value: number;
 }
 
@@ -60,43 +57,12 @@ export function wonWithin(
   });
 }
 
-/**
- * The open opportunities of every stage in pipeline order, followed by the recently won ones.
- * Each group has its total value and lists the largest first.
- */
-export function groupByStage(opportunities: Opportunity[], today: string): StageGroup[] {
+/** The open opportunities of every stage in pipeline order, each with its total value. */
+export function groupByStage(opportunities: Opportunity[]): StageGroup[] {
   const open = openOpportunities(opportunities);
-  const won = wonWithin(opportunities, WON_PERIOD_DAYS, today).sort((a, b) => b.value - a.value);
-  const group = (stage: BoardStage, inStage: Opportunity[]): StageGroup => ({
-    stage,
-    opportunities: inStage,
-    value: totalValue(inStage),
-  });
-  return [
-    ...OPEN_STAGES.map((stage) =>
-      group(
-        stage,
-        open.filter((opportunity) => opportunity.stage === stage),
-      ),
-    ),
-    group("won", won),
-  ];
-}
-
-/**
- * Moves an opportunity to another stage. Winning it sets its close date to today.
- * Nothing changes if it is already in that stage.
- */
-export function moveOpportunity(
-  opportunities: Opportunity[],
-  id: string,
-  stage: BoardStage,
-  today: string,
-): Opportunity[] {
-  return opportunities.map((opportunity) => {
-    if (opportunity.id !== id || opportunity.stage === stage) return opportunity;
-    const closeDate = stage === "won" ? today : opportunity.closeDate;
-    return { ...opportunity, stage, closeDate };
+  return OPEN_STAGES.map((stage) => {
+    const inStage = open.filter((opportunity) => opportunity.stage === stage);
+    return { stage, opportunities: inStage, value: totalValue(inStage) };
   });
 }
 

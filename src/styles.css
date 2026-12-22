@@ -251,37 +251,8 @@ h3 {
 
 .board {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: var(--space-2);
-}
-
-.stage {
-  position: relative;
-  min-width: 0;
-  padding: var(--space-2);
-  border: 1px solid var(--color-control-border);
-  border-radius: var(--radius-small);
-  background: var(--color-page);
-}
-
-.stage-over {
-  border-color: var(--color-accent);
-  background: var(--color-neutral-soft);
-}
-
-.stage-drop-hint {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  padding: 0 var(--space-2);
-  border-radius: var(--radius-small);
-  color: var(--color-page);
-  background: var(--color-accent);
-  font-size: 0.8rem;
-  font-weight: 600;
-  white-space: nowrap;
-  transform: translate(-50%, -50%);
-  pointer-events: none;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-4) var(--space-3);
 }
 
 .stage-header {
@@ -290,10 +261,6 @@ h3 {
   align-items: baseline;
   gap: var(--space-2);
   margin-bottom: var(--space-3);
-}
-
-.stage-header .subtitle {
-  width: 100%;
 }
 
 .stage-count {
@@ -324,20 +291,10 @@ h3 {
 }
 
 .opportunity {
-  padding: var(--space-2);
+  padding: var(--space-3);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-small);
   background: var(--color-raised);
-  overflow-wrap: anywhere;
-  cursor: grab;
-}
-
-.opportunity-dragged {
-  opacity: 0.4;
-}
-
-.opportunity .badge {
-  white-space: normal;
 }
 
 h4 {
@@ -356,9 +313,8 @@ h4 {
 
 .opportunity-facts div {
   display: flex;
-  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 0 var(--space-2);
+  gap: var(--space-2);
 }
 
 .opportunity-facts dt {
@@ -366,7 +322,6 @@ h4 {
 }
 
 .opportunity-facts dd {
-  margin-left: auto;
   text-align: right;
 }
 

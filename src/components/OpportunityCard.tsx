@@ -1,4 +1,3 @@
-import type { DragEvent } from "react";
 import { openActions } from "../domain/actions";
 import { formatDate, formatMoney } from "../domain/format";
 import type { Action, Opportunity } from "../domain/types";
@@ -9,37 +8,14 @@ interface OpportunityCardProps {
   /** The actions of this opportunity only. */
   actions: Action[];
   today: string;
-  dragged: boolean;
-  onDragStart: () => void;
-  onDragEnd: () => void;
 }
 
-export function OpportunityCard({
-  opportunity,
-  actions,
-  today,
-  dragged,
-  onDragStart,
-  onDragEnd,
-}: OpportunityCardProps) {
-  const { company, title, stage, value, owner, closeDate, lastContact } = opportunity;
+export function OpportunityCard({ opportunity, actions, today }: OpportunityCardProps) {
+  const { company, title, value, owner, closeDate, lastContact } = opportunity;
   const open = openActions(actions);
 
-  function handleDragStart(event: DragEvent) {
-    event.dataTransfer.effectAllowed = "move";
-    // Some browsers only start a drag that carries data.
-    event.dataTransfer.setData("text/plain", company);
-    onDragStart();
-  }
-
   return (
-    <article
-      className={dragged ? "opportunity opportunity-dragged" : "opportunity"}
-      aria-label={company}
-      draggable
-      onDragStart={handleDragStart}
-      onDragEnd={onDragEnd}
-    >
+    <article className="opportunity" aria-label={company}>
       <h4>{company}</h4>
       <p className="subtitle">{title}</p>
       <p className="opportunity-value">{formatMoney(value)}</p>
@@ -49,7 +25,7 @@ export function OpportunityCard({
           <dd>{owner}</dd>
         </div>
         <div>
-          <dt>{stage === "won" ? "Closed" : "Expected close"}</dt>
+          <dt>Expected close</dt>
           <dd>{formatDate(closeDate)}</dd>
         </div>
         <div>
