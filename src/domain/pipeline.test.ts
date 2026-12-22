@@ -2,12 +2,13 @@ import { describe, expect, it } from "vitest";
 import {
   forecastShare,
   groupByStage,
+  moveOpportunity,
   openOpportunities,
   ownersOf,
   weightedForecast,
   wonWithin,
 } from "./pipeline";
-import type { Opportunity } from "./types";
+import type { BoardStage, Opportunity } from "./types";
 
 function opportunity(overrides: Partial<Opportunity>): Opportunity {
   return {
@@ -82,19 +83,58 @@ describe("wonWithin", () => {
 });
 
 describe("groupByStage", () => {
-  it("lists every open stage in pipeline order, including empty ones", () => {
-    const result = groupByStage([
-      opportunity({ id: "small", stage: "proposal", value: 200 }),
-      opportunity({ id: "large", stage: "proposal", value: 300 }),
-      opportunity({ id: "won", stage: "won", value: 400 }),
-    ]);
+  it("lists every board stage in pipeline order, including empty ones", () => {
+    const result = groupByStage(
+      [
+        opportunity({ id: "small", stage: "proposal", value: 200 }),
+        opportunity({ id: "large", stage: "proposal", value: 300 }),
+        opportunity({ id: "won", stage: "won", value: 400, closeDate: "2026-01-05" }),
+      ],
+      "2026-01-15",
+    );
     expect(result.map(({ stage, value }) => [stage, value])).toEqual([
       ["lead", 0],
       ["qualified", 0],
       ["proposal", 500],
       ["negotiation", 0],
+      ["won", 400],
     ]);
     expect(result[2]?.opportunities.map(({ id }) => id)).toEqual(["large", "small"]);
+  });
+
+  it("AC2: sorts the won deals by value and leaves out old and lost ones", () => {
+    const won = { stage: "won", closeDate: "2026-01-05" } as const;
+    const result = groupByStage(
+      [
+        opportunity({ ...won, id: "small", value: 100 }),
+        opportunity({ ...won, id: "old", closeDate: "2025-10-01" }),
+        opportunity({ id: "lost", stage: "lost", closeDate: "2026-01-05" }),
+        opportunity({ ...won, id: "large", value: 900 }),
+      ],
+      "2026-01-15",
+    );
+    expect(result[4]?.opportunities.map(({ id }) => id)).toEqual(["large", "small"]);
+  });
+});
+
+describe("moveOpportunity", () => {
+  const move = (from: Opportunity["stage"], to: BoardStage) =>
+    moveOpportunity([opportunity({ stage: from })], "o1", to, "2026-01-15")[0];
+
+  it("AC4: moves forwards and backwards without changing dates", () => {
+    expect(move("lead", "negotiation")).toEqual(opportunity({ stage: "negotiation" }));
+    expect(move("negotiation", "lead")).toEqual(opportunity({ stage: "lead" }));
+  });
+
+  it("AC5: closes a deal today when it is won and keeps the date when it leaves", () => {
+    expect(move("proposal", "won")).toEqual(opportunity({ stage: "won", closeDate: "2026-01-15" }));
+    expect(move("won", "proposal")).toEqual(opportunity({ stage: "proposal" }));
+  });
+
+  it("AC6: changes nothing for the same stage or an unknown deal", () => {
+    const deals = [opportunity({ stage: "won" })];
+    expect(moveOpportunity(deals, "o1", "won", "2026-01-15")).toEqual(deals);
+    expect(moveOpportunity(deals, "unknown", "lead", "2026-01-15")).toEqual(deals);
   });
 });
 
