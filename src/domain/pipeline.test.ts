@@ -2,15 +2,12 @@ import { describe, expect, it } from "vitest";
 import {
   forecastShare,
   groupByStage,
-  moveOpportunity,
-  nextStage,
   openOpportunities,
   ownersOf,
-  previousStage,
   weightedForecast,
   wonWithin,
 } from "./pipeline";
-import { OPEN_STAGES, type Opportunity } from "./types";
+import type { Opportunity } from "./types";
 
 function opportunity(overrides: Partial<Opportunity>): Opportunity {
   return {
@@ -98,33 +95,6 @@ describe("groupByStage", () => {
       ["negotiation", 0],
     ]);
     expect(result[2]?.opportunities.map(({ id }) => id)).toEqual(["large", "small"]);
-  });
-});
-
-describe("previousStage and nextStage", () => {
-  it("AC1: name the neighbours of every open stage", () => {
-    expect(OPEN_STAGES.map(previousStage)).toEqual([null, "lead", "qualified", "proposal"]);
-    expect(OPEN_STAGES.map(nextStage)).toEqual(["qualified", "proposal", "negotiation", "won"]);
-  });
-});
-
-describe("moveOpportunity", () => {
-  const before = [
-    opportunity({ id: "moved", stage: "proposal" }),
-    opportunity({ id: "other", stage: "proposal" }),
-  ];
-
-  it("AC2: changes only the stage of the matching opportunity", () => {
-    const input = structuredClone(before);
-    const result = moveOpportunity(input, "moved", "negotiation", "2026-01-15");
-    expect(result).toEqual([{ ...before[0], stage: "negotiation" }, before[1]]);
-    expect(input).toEqual(before);
-  });
-
-  it("AC4: closes a won opportunity today and keeps the last contact", () => {
-    const result = moveOpportunity(before, "moved", "won", "2026-01-15");
-    expect(result[0]).toEqual({ ...before[0], stage: "won", closeDate: "2026-01-15" });
-    expect(result[0]?.lastContact).toBe("2026-01-10");
   });
 });
 

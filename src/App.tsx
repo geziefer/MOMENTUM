@@ -6,7 +6,7 @@ import { PageHeader } from "./components/PageHeader";
 import { PipelineBoard } from "./components/PipelineBoard";
 import { toggleAction } from "./domain/actions";
 import { createOpportunity, type OpportunityDraft } from "./domain/draft";
-import { moveOpportunity, ownersOf, type MoveTarget } from "./domain/pipeline";
+import { ownersOf } from "./domain/pipeline";
 import type { Action, Opportunity } from "./domain/types";
 
 interface AppProps {
@@ -26,22 +26,13 @@ export function App({ initialOpportunities, initialActions, today }: AppProps) {
     setActions((current) => [...current, created.action]);
   }
 
-  function handleMove(id: string, target: MoveTarget) {
-    setOpportunities((current) => moveOpportunity(current, id, target, today));
-  }
-
   return (
     <>
       <PageHeader today={today} onCreate={() => setCreating(true)} />
       <main className="page-width">
         <KeyFigures opportunities={opportunities} actions={actions} today={today} />
         <div className="columns">
-          <PipelineBoard
-            opportunities={opportunities}
-            actions={actions}
-            today={today}
-            onMove={handleMove}
-          />
+          <PipelineBoard opportunities={opportunities} actions={actions} today={today} />
           <ActionList
             actions={actions}
             opportunities={opportunities}

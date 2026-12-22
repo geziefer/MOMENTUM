@@ -1,6 +1,6 @@
 import { useId } from "react";
 import { formatMoney, formatStage } from "../domain/format";
-import type { MoveTarget, StageGroup } from "../domain/pipeline";
+import type { StageGroup } from "../domain/pipeline";
 import type { Action } from "../domain/types";
 import { OpportunityCard } from "./OpportunityCard";
 
@@ -10,10 +10,9 @@ interface StageColumnProps {
   largestValue: number;
   actions: Action[];
   today: string;
-  onMove: (id: string, target: MoveTarget) => void;
 }
 
-export function StageColumn({ group, largestValue, actions, today, onMove }: StageColumnProps) {
+export function StageColumn({ group, largestValue, actions, today }: StageColumnProps) {
   const headingId = useId();
   const { stage, opportunities, value } = group;
   const share = largestValue > 0 ? (value / largestValue) * 100 : 0;
@@ -38,7 +37,6 @@ export function StageColumn({ group, largestValue, actions, today, onMove }: Sta
                 opportunity={opportunity}
                 actions={actions.filter(({ opportunityId }) => opportunityId === opportunity.id)}
                 today={today}
-                onMove={onMove}
               />
             </li>
           ))}

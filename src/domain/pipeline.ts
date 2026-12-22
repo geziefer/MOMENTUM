@@ -66,33 +66,6 @@ export function groupByStage(opportunities: Opportunity[]): StageGroup[] {
   });
 }
 
-/** Where an open opportunity can be moved to. */
-export type MoveTarget = OpenStage | "won";
-
-/** The open stage before this one, or null for the first. */
-export function previousStage(stage: OpenStage): OpenStage | null {
-  return OPEN_STAGES[OPEN_STAGES.indexOf(stage) - 1] ?? null;
-}
-
-/** The open stage after this one; the last one is followed by "won". */
-export function nextStage(stage: OpenStage): MoveTarget {
-  return OPEN_STAGES[OPEN_STAGES.indexOf(stage) + 1] ?? "won";
-}
-
-/** Moves one opportunity. Winning it also sets its close date to today. */
-export function moveOpportunity(
-  opportunities: Opportunity[],
-  id: string,
-  target: MoveTarget,
-  today: string,
-): Opportunity[] {
-  return opportunities.map((opportunity) => {
-    if (opportunity.id !== id) return opportunity;
-    const closeDate = target === "won" ? today : opportunity.closeDate;
-    return { ...opportunity, stage: target, closeDate };
-  });
-}
-
 /** Everyone who owns an opportunity, in alphabetical order. */
 export function ownersOf(opportunities: Opportunity[]): string[] {
   return [...new Set(opportunities.map(({ owner }) => owner))].sort();
