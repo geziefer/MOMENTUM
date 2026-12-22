@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { groupByStage, openOpportunities, ownersOf, weightedForecast, wonWithin } from "./pipeline";
+import {
+  forecastShare,
+  groupByStage,
+  openOpportunities,
+  ownersOf,
+  weightedForecast,
+  wonWithin,
+} from "./pipeline";
 import type { Opportunity } from "./types";
 
 function opportunity(overrides: Partial<Opportunity>): Opportunity {
@@ -36,6 +43,25 @@ describe("weightedForecast", () => {
       opportunity({ stage: "won", value: 1000 }),
     ]);
     expect(result).toBe(900);
+  });
+});
+
+describe("forecastShare", () => {
+  it("AC2: rounds to a whole percent and ignores closed opportunities", () => {
+    const result = forecastShare([
+      opportunity({ stage: "lead", value: 100000 }),
+      opportunity({ stage: "proposal", value: 200000 }),
+      opportunity({ stage: "won", value: 500000 }),
+      opportunity({ stage: "lost", value: 500000 }),
+    ]);
+    expect(result).toBe(37);
+  });
+
+  it("AC3: gives no share without an open opportunity", () => {
+    expect(forecastShare([])).toBeNull();
+    expect(
+      forecastShare([opportunity({ stage: "won" }), opportunity({ stage: "lost" })]),
+    ).toBeNull();
   });
 });
 

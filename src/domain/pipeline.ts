@@ -38,6 +38,13 @@ export function weightedForecast(opportunities: Opportunity[]): number {
   return Math.round(weighted / 100);
 }
 
+/** Weighted forecast in whole percent of the open pipeline, or null if the pipeline is empty. */
+export function forecastShare(opportunities: Opportunity[]): number | null {
+  const total = totalValue(opportunities.filter(isOpen));
+  if (total === 0) return null;
+  return Math.round((weightedForecast(opportunities) / total) * 100);
+}
+
 /** Opportunities won within the given number of days up to and including today. */
 export function wonWithin(
   opportunities: Opportunity[],

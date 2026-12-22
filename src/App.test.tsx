@@ -51,6 +51,58 @@ describe("App", () => {
     expect(keyFigure("Actions due")).toHaveTextContent("1 overdue, 0 today");
   });
 
+  const opportunityIn = (id: string, stage: Opportunity["stage"], value: number): Opportunity => ({
+    id,
+    company: `Company ${id}`,
+    title: "Test project",
+    stage,
+    value,
+    owner: "Test Owner",
+    closeDate: "2026-01-05",
+    lastContact: "2026-01-05",
+  });
+
+  it("AC1: shows the forecast and its share of the open pipeline", () => {
+    render(
+      <App
+        initialOpportunities={[opportunityIn("o1", "proposal", 200000)]}
+        initialActions={[]}
+        today={today}
+      />,
+    );
+
+    expect(keyFigure("Weighted forecast")).toHaveTextContent("€100,000");
+    expect(keyFigure("Weighted forecast")).toHaveTextContent("50% of the open pipeline");
+  });
+
+  it("AC2: rounds the share to a whole percent", () => {
+    render(
+      <App
+        initialOpportunities={[
+          opportunityIn("o1", "lead", 100000),
+          opportunityIn("o2", "proposal", 200000),
+        ]}
+        initialActions={[]}
+        today={today}
+      />,
+    );
+
+    expect(screen.getByText("37% of the open pipeline")).toBeVisible();
+    expect(keyFigure("Weighted forecast")).toHaveTextContent("37% of the open pipeline");
+  });
+
+  it("AC3: says that there is no open pipeline", () => {
+    render(
+      <App
+        initialOpportunities={[opportunityIn("o1", "won", 50000)]}
+        initialActions={[]}
+        today={today}
+      />,
+    );
+
+    expect(keyFigure("Weighted forecast")).toHaveTextContent("No open pipeline");
+  });
+
   it("shows open opportunities in the column of their stage", () => {
     render(<App initialOpportunities={opportunities} initialActions={actions} today={today} />);
 

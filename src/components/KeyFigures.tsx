@@ -1,6 +1,12 @@
 import { openActions, urgencyOf } from "../domain/actions";
 import { formatCount, formatMoney } from "../domain/format";
-import { openOpportunities, totalValue, weightedForecast, wonWithin } from "../domain/pipeline";
+import {
+  forecastShare,
+  openOpportunities,
+  totalValue,
+  weightedForecast,
+  wonWithin,
+} from "../domain/pipeline";
 import type { Action, Opportunity } from "../domain/types";
 import { KeyFigure } from "./KeyFigure";
 
@@ -15,6 +21,7 @@ interface KeyFiguresProps {
 export function KeyFigures({ opportunities, actions, today }: KeyFiguresProps) {
   const open = openOpportunities(opportunities);
   const leads = open.filter(({ stage }) => stage === "lead").length;
+  const share = forecastShare(opportunities);
   const won = wonWithin(opportunities, WON_PERIOD_DAYS, today);
   const urgencies = openActions(actions).map((action) => urgencyOf(action, today));
   const overdue = urgencies.filter((urgency) => urgency === "overdue").length;
@@ -30,7 +37,7 @@ export function KeyFigures({ opportunities, actions, today }: KeyFiguresProps) {
       <KeyFigure
         label="Weighted forecast"
         value={formatMoney(weightedForecast(opportunities))}
-        note="By probability of each stage"
+        note={share === null ? "No open pipeline" : `${share}% of the open pipeline`}
       />
       <KeyFigure
         label={`Won in the last ${WON_PERIOD_DAYS} days`}
