@@ -1,0 +1,65 @@
+import { daysBetween } from "./dates";
+import { OPEN_STAGES, type OpenStage, type Opportunity } from "./types";
+
+/** How likely an opportunity in this stage is to be won, in percent. */
+export const STAGE_PROBABILITY: Record<OpenStage, number> = {
+  lead: 10,
+  qualified: 30,
+  proposal: 50,
+  negotiation: 80,
+};
+
+export type OpenOpportunity = Opportunity & { stage: OpenStage };
+
+export interface StageGroup {
+  stage: OpenStage;
+  opportunities: OpenOpportunity[];
+  value: number;
+}
+
+export function isOpen(opportunity: Opportunity): opportunity is OpenOpportunity {
+  return opportunity.stage !== "won" && opportunity.stage !== "lost";
+}
+
+/** Open opportunities, the largest first. */
+export function openOpportunities(opportunities: Opportunity[]): OpenOpportunity[] {
+  return opportunities.filter(isOpen).sort((a, b) => b.value - a.value);
+}
+
+export function totalValue(opportunities: Opportunity[]): number {
+  return opportunities.reduce((sum, { value }) => sum + value, 0);
+}
+
+/** Value of the open opportunities, each weighted by the probability of its stage. */
+export function weightedForecast(opportunities: Opportunity[]): number {
+  const weighted = opportunities
+    .filter(isOpen)
+    .reduce((sum, { value, stage }) => sum + value * STAGE_PROBABILITY[stage], 0);
+  return Math.round(weighted / 100);
+}
+
+/** Opportunities won within the given number of days up to and including today. */
+export function wonWithin(
+  opportunities: Opportunity[],
+  days: number,
+  today: string,
+): Opportunity[] {
+  return opportunities.filter(({ stage, closeDate }) => {
+    const age = daysBetween(closeDate, today);
+    return stage === "won" && age >= 0 && age <= days;
+  });
+}
+
+/** The open opportunities of every stage in pipeline order, each with its total value. */
+export function groupByStage(opportunities: Opportunity[]): StageGroup[] {
+  const open = openOpportunities(opportunities);
+  return OPEN_STAGES.map((stage) => {
+    const inStage = open.filter((opportunity) => opportunity.stage === stage);
+    return { stage, opportunities: inStage, value: totalValue(inStage) };
+  });
+}
+
+/** Everyone who owns an opportunity, in alphabetical order. */
+export function ownersOf(opportunities: Opportunity[]): string[] {
+  return [...new Set(opportunities.map(({ owner }) => owner))].sort();
+}

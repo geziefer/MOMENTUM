@@ -1,0 +1,24 @@
+name: Feature for the factory
+description: A small feature the factory can build without further questions
+body:
+  - type: textarea
+    attributes:
+      label: Goal
+      description: Who needs this and what they can do afterwards
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Acceptance criteria
+      description: One observable behaviour per line, with concrete values. Six at most.
+      value: |
+        - AC1: 
+        - AC2: 
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Out of scope
+      description: What the factory must not build
+    validations:
+      required: true

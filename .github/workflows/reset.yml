@@ -1,0 +1,46 @@
+# Puts the app back to the tag "demo-start", so the same feature can be built again.
+# It adds a normal commit. The history and changes outside src/ are kept.
+name: Reset demo
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: factory
+  cancel-in-progress: false
+
+jobs:
+  reset:
+    name: Restore the app
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Restore src/ from the starting point
+        run: |
+          git rm -r --quiet src
+          git checkout demo-start -- src
+          if git diff --cached --quiet; then
+            echo "The app is already at the starting point."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Reset the app to demo-start"
+          git push origin main
+
+  deploy:
+    name: Publish
+    needs: reset
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: geziefer/SmartFORGE/.github/workflows/deploy.yml@main

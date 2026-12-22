@@ -1,0 +1,18 @@
+# Publishes main after a push by a person. The factory publishes its own changes.
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  deploy:
+    name: Deploy
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: geziefer/SmartFORGE/.github/workflows/deploy.yml@main

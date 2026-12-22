@@ -1,0 +1,29 @@
+# Hands an issue to SmartFORGE, the software factory, when it gets the label "factory:go".
+name: Factory
+run-name: "#${{ github.event.issue.number }}: ${{ github.event.issue.title }}"
+
+on:
+  issues:
+    types: [labeled]
+
+permissions: {}
+
+# One run at a time. Other labels get a group of their own, so they never wait.
+concurrency:
+  group: ${{ github.event.label.name == 'factory:go' && 'factory' || github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  factory:
+    name: Factory
+    if: github.event.label.name == 'factory:go'
+    # The most the factory may use. Each of its jobs takes only what it needs.
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+      pages: write
+      id-token: write
+    uses: geziefer/SmartFORGE/.github/workflows/factory.yml@main
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
