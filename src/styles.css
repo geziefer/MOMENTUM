@@ -24,10 +24,6 @@
   --color-critical-soft: #56202b;
   --color-critical-text: #ffb3b3;
   --color-backdrop: rgb(2 5 16 / 75%);
-  --color-stage-lead: #94a3b8;
-  --color-stage-qualified: #5b9bff;
-  --color-stage-proposal: #b58cff;
-  --color-stage-negotiation: #f28bd0;
 
   --space-1: 4px;
   --space-2: 8px;
@@ -259,30 +255,6 @@ h3 {
   gap: var(--space-4) var(--space-3);
 }
 
-.stage {
-  padding: var(--space-2);
-  border: 1px solid var(--color-border);
-  border-top-width: 4px;
-  border-radius: var(--radius-small);
-  background: var(--color-page);
-}
-
-.stage-lead {
-  border-top-color: var(--color-stage-lead);
-}
-
-.stage-qualified {
-  border-top-color: var(--color-stage-qualified);
-}
-
-.stage-proposal {
-  border-top-color: var(--color-stage-proposal);
-}
-
-.stage-negotiation {
-  border-top-color: var(--color-stage-negotiation);
-}
-
 .stage-header {
   display: flex;
   flex-wrap: wrap;
@@ -323,7 +295,6 @@ h3 {
   border: 1px solid var(--color-border);
   border-radius: var(--radius-small);
   background: var(--color-raised);
-  overflow-wrap: break-word;
 }
 
 h4 {
