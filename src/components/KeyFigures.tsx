@@ -6,11 +6,10 @@ import {
   totalValue,
   weightedForecast,
   wonWithin,
+  WON_PERIOD_DAYS,
 } from "../domain/pipeline";
 import type { Action, Opportunity } from "../domain/types";
 import { KeyFigure } from "./KeyFigure";
-
-const WON_PERIOD_DAYS = 90;
 
 interface KeyFiguresProps {
   opportunities: Opportunity[];

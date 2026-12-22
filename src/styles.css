@@ -125,7 +125,7 @@ h1 {
 
 .columns {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 340px;
+  grid-template-columns: minmax(0, 1fr) 300px;
   align-items: start;
   gap: var(--space-4);
 }
@@ -251,8 +251,33 @@ h3 {
 
 .board {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--space-4) var(--space-3);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-4) var(--space-2);
+}
+
+.stage {
+  position: relative;
+  min-width: 0;
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-small);
+  background: var(--color-page);
+}
+
+.stage-target {
+  border-color: var(--color-accent);
+  background: var(--color-neutral-soft);
+}
+
+/* Sits on the top border without taking space, so the highlight does not flicker. */
+.stage-drop-hint {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: var(--color-page);
+  background: var(--color-accent);
+  pointer-events: none;
 }
 
 .stage-header {
@@ -261,6 +286,10 @@ h3 {
   align-items: baseline;
   gap: var(--space-2);
   margin-bottom: var(--space-3);
+}
+
+.stage-description {
+  width: 100%;
 }
 
 .stage-count {
@@ -287,14 +316,21 @@ h3 {
 
 .stage-list {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
 }
 
 .opportunity {
-  padding: var(--space-3);
+  padding: var(--space-2);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-small);
   background: var(--color-raised);
+  overflow-wrap: break-word;
+  cursor: grab;
+}
+
+.opportunity-dragging {
+  opacity: 0.4;
 }
 
 h4 {
