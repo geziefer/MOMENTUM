@@ -3,6 +3,11 @@ export const OPEN_STAGES = ["lead", "qualified", "proposal", "negotiation"] as c
 export type OpenStage = (typeof OPEN_STAGES)[number];
 export type Stage = OpenStage | "won" | "lost";
 
+/** The columns of the board, in order. */
+export const BOARD_STAGES = [...OPEN_STAGES, "won"] as const;
+
+export type BoardStage = (typeof BOARD_STAGES)[number];
+
 export interface Opportunity {
   id: string;
   company: string;
