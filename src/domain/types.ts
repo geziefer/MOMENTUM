@@ -1,7 +1,8 @@
 export const OPEN_STAGES = ["lead", "qualified", "proposal", "negotiation"] as const;
 
 export type OpenStage = (typeof OPEN_STAGES)[number];
-export type Stage = OpenStage | "won" | "lost";
+export type BoardStage = OpenStage | "won";
+export type Stage = BoardStage | "lost";
 
 export interface Opportunity {
   id: string;
