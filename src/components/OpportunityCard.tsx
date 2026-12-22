@@ -8,14 +8,35 @@ interface OpportunityCardProps {
   /** The actions of this opportunity only. */
   actions: Action[];
   today: string;
+  dragged: boolean;
+  onDragStart: () => void;
+  onDragEnd: () => void;
 }
 
-export function OpportunityCard({ opportunity, actions, today }: OpportunityCardProps) {
-  const { company, title, value, owner, closeDate, lastContact } = opportunity;
+export function OpportunityCard({
+  opportunity,
+  actions,
+  today,
+  dragged,
+  onDragStart,
+  onDragEnd,
+}: OpportunityCardProps) {
+  const { id, stage, company, title, value, owner, closeDate, lastContact } = opportunity;
   const open = openActions(actions);
 
   return (
-    <article className="opportunity" aria-label={company}>
+    <article
+      className={dragged ? "opportunity opportunity-dragged" : "opportunity"}
+      aria-label={company}
+      draggable
+      onDragStart={(event) => {
+        event.dataTransfer.effectAllowed = "move";
+        // Firefox needs data to start a drag. A custom type cannot be dropped into text fields.
+        event.dataTransfer.setData("application/x-momentum-deal", id);
+        onDragStart();
+      }}
+      onDragEnd={onDragEnd}
+    >
       <h4>{company}</h4>
       <p className="subtitle">{title}</p>
       <p className="opportunity-value">{formatMoney(value)}</p>
@@ -25,7 +46,7 @@ export function OpportunityCard({ opportunity, actions, today }: OpportunityCard
           <dd>{owner}</dd>
         </div>
         <div>
-          <dt>Expected close</dt>
+          <dt>{stage === "won" ? "Closed" : "Expected close"}</dt>
           <dd>{formatDate(closeDate)}</dd>
         </div>
         <div>
