@@ -18,7 +18,7 @@ export function StageColumn({ group, largestValue, actions, today }: StageColumn
   const share = largestValue > 0 ? (value / largestValue) * 100 : 0;
 
   return (
-    <section className="stage" aria-labelledby={headingId}>
+    <section className={`stage stage-${stage}`} aria-labelledby={headingId}>
       <header className="stage-header">
         <h3 id={headingId}>{formatStage(stage)}</h3>
         <span className="stage-count">{opportunities.length}</span>
