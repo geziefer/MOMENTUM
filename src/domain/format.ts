@@ -1,4 +1,4 @@
-import type { BoardStage, Stage } from "./types";
+import type { Stage } from "./types";
 
 const money = new Intl.NumberFormat("en-IE", {
   style: "currency",
@@ -21,15 +21,6 @@ const stageNames: Record<Stage, string> = {
   lost: "Lost",
 };
 
-const stageMeanings: Record<BoardStage, string> = {
-  lead: "First interest",
-  qualified: "Need confirmed",
-  proposal: "Offer sent",
-  negotiation: "Agreeing on terms",
-  won: "Last 90 days",
-};
-
-export const formatStageMeaning = (stage: BoardStage): string => stageMeanings[stage];
 export const formatMoney = (euros: number): string => money.format(euros);
 export const formatDate = (date: string): string => shortDate.format(new Date(date));
 export const formatLongDate = (date: string): string => longDate.format(new Date(date));

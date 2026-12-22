@@ -251,36 +251,8 @@ h3 {
 
 .board {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--space-4) var(--space-3);
-}
-
-.stage {
-  padding: var(--space-2);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-small);
-  background: var(--color-page);
-}
-
-.stage-target {
-  border-color: var(--color-accent);
-  background: var(--color-neutral-soft);
-}
-
-.stage-meaning {
-  width: 100%;
-}
-
-.stage-total {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  width: 100%;
-}
-
-.stage-hint {
-  color: var(--color-accent);
-  font-weight: 600;
 }
 
 .stage-header {
@@ -323,11 +295,6 @@ h3 {
   border: 1px solid var(--color-border);
   border-radius: var(--radius-small);
   background: var(--color-raised);
-  cursor: grab;
-}
-
-.opportunity-dragged {
-  opacity: 0.4;
 }
 
 h4 {
@@ -476,16 +443,9 @@ dialog::backdrop {
 
 /* Narrow screens */
 
-/* Beside the action list, five board columns would get too narrow. */
-@media (max-width: 1400px) {
+@media (max-width: 1240px) {
   .columns {
     grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-@media (max-width: 1240px) {
-  .board {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
