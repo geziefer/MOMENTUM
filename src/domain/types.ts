@@ -3,6 +3,20 @@ export const OPEN_STAGES = ["lead", "qualified", "proposal", "negotiation"] as c
 export type OpenStage = (typeof OPEN_STAGES)[number];
 export type Stage = OpenStage | "won" | "lost";
 
+/** The columns of the board, in order. */
+export const BOARD_STAGES = [...OPEN_STAGES, "won"] as const;
+
+export type BoardStage = (typeof BOARD_STAGES)[number];
+
+export interface StageMove {
+  from: Stage;
+  to: BoardStage;
+  /** ISO date. */
+  date: string;
+  /** Why the opportunity was moved. */
+  comment: string;
+}
+
 export interface Opportunity {
   id: string;
   company: string;
@@ -15,6 +29,7 @@ export interface Opportunity {
   closeDate: string;
   /** ISO date of the last conversation with the customer. */
   lastContact: string;
+  lastMove?: StageMove;
 }
 
 export interface Action {

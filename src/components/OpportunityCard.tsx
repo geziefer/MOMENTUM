@@ -1,5 +1,7 @@
+import type { DragEvent } from "react";
 import { openActions } from "../domain/actions";
 import { formatDate, formatMoney } from "../domain/format";
+import { describeMove } from "../domain/move";
 import type { Action, Opportunity } from "../domain/types";
 import { DueBadge } from "./DueBadge";
 
@@ -8,14 +10,37 @@ interface OpportunityCardProps {
   /** The actions of this opportunity only. */
   actions: Action[];
   today: string;
+  dragged: boolean;
+  onDragStart: () => void;
+  onDragEnd: () => void;
 }
 
-export function OpportunityCard({ opportunity, actions, today }: OpportunityCardProps) {
-  const { company, title, value, owner, closeDate, lastContact } = opportunity;
+export function OpportunityCard({
+  opportunity,
+  actions,
+  today,
+  dragged,
+  onDragStart,
+  onDragEnd,
+}: OpportunityCardProps) {
+  const { company, title, stage, value, owner, closeDate, lastContact, lastMove } = opportunity;
   const open = openActions(actions);
 
+  function handleDragStart(event: DragEvent) {
+    event.dataTransfer.effectAllowed = "move";
+    // Firefox starts a drag only if it carries data.
+    event.dataTransfer.setData("text/plain", company);
+    onDragStart();
+  }
+
   return (
-    <article className="opportunity" aria-label={company}>
+    <article
+      className={dragged ? "opportunity opportunity-dragged" : "opportunity"}
+      aria-label={company}
+      draggable
+      onDragStart={handleDragStart}
+      onDragEnd={onDragEnd}
+    >
       <h4>{company}</h4>
       <p className="subtitle">{title}</p>
       <p className="opportunity-value">{formatMoney(value)}</p>
@@ -25,7 +50,7 @@ export function OpportunityCard({ opportunity, actions, today }: OpportunityCard
           <dd>{owner}</dd>
         </div>
         <div>
-          <dt>Expected close</dt>
+          <dt>{stage === "won" ? "Closed" : "Expected close"}</dt>
           <dd>{formatDate(closeDate)}</dd>
         </div>
         <div>
@@ -33,6 +58,7 @@ export function OpportunityCard({ opportunity, actions, today }: OpportunityCard
           <dd>{formatDate(lastContact)}</dd>
         </div>
       </dl>
+      {lastMove && <p className="opportunity-move">{describeMove(lastMove)}</p>}
       {open.length === 0 ? (
         <p className="opportunity-actions subtitle">No next action</p>
       ) : (
