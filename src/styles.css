@@ -158,6 +158,14 @@ h1 {
   background: var(--color-action-hover);
 }
 
+.button:disabled,
+.button:disabled:hover {
+  border-color: var(--color-border);
+  color: var(--color-text-muted);
+  background: var(--color-raised);
+  cursor: not-allowed;
+}
+
 .card {
   padding: var(--space-4);
   border: 1px solid var(--color-border);
@@ -251,8 +259,30 @@ h3 {
 
 .board {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: var(--space-4) var(--space-3);
+}
+
+.stage {
+  position: relative;
+  min-width: 0;
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-small);
+  background: var(--color-page);
+}
+
+.stage-target {
+  border-color: var(--color-accent);
+}
+
+/* Sits on the top border, so that the tiles do not shift during a drag. */
+.stage-drop-hint {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
 }
 
 .stage-header {
@@ -287,14 +317,26 @@ h3 {
 
 .stage-list {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
 }
 
 .opportunity {
-  padding: var(--space-3);
+  padding: var(--space-2);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-small);
   background: var(--color-raised);
+  overflow-wrap: anywhere;
+  cursor: grab;
+}
+
+.opportunity-dragged {
+  opacity: 0.4;
+}
+
+.opportunity-move {
+  margin-top: var(--space-2);
+  font-size: 0.87rem;
 }
 
 h4 {
@@ -313,8 +355,9 @@ h4 {
 
 .opportunity-facts div {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: var(--space-2);
+  gap: 0 var(--space-2);
 }
 
 .opportunity-facts dt {
@@ -322,6 +365,7 @@ h4 {
 }
 
 .opportunity-facts dd {
+  margin-left: auto;
   text-align: right;
 }
 
@@ -415,6 +459,14 @@ dialog::backdrop {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-4);
   margin-block: var(--space-4) var(--space-5);
+}
+
+.fields-single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.changes {
+  margin-top: var(--space-3);
 }
 
 .field span {
